@@ -1,0 +1,28 @@
+Folder/file name input fix (AutomationEngine.kt only)
+- Name entry loop used repeat{} with return@repeat, which does not stop the loop; replaced by enterDialogName() that returns on verified success.
+- The name field was searched only inside the Files app package; dialog window can belong to another package. dialogEditable() now tries Files package first, then the active window.
+- Field is re-acquired and refreshed on every attempt; Create is pressed only after the field text equals the requested name; dialog-closed + name-in-list verification kept.
+- create_file uses the same verified name entry.
+NOT verified: no Gradle/Android SDK/kotlinc here, so no build and no on-device test.
+
+--- Round 2 ---
+Name entry now tries 3 strategies per attempt (focus+SET_TEXT, real touch on field + select-all SET_TEXT, clipboard select-all + PASTE), picks the NAME field by id/hint/default-text score (avoids search bar), verifies text before pressing Create, and failure message lists visible editable fields for diagnosis. Still not built/tested here (no SDK).
+
+--- Round 3 (from user screenshot: Files "New folder" dialog open, field focused but empty, Create Folder disabled) ---
+- Name-field discovery now scans EVERY accessible window and matches editable OR EditText/TextInput class OR hint "Enter new folder name"; picks the name field by score.
+- type_text (generic voice typing) now goes through the same verified entry when a Files/DocumentsUI window is in front (ActionExecutor.typeText -> AutomationEngine.typeIntoFilesDialog); other apps unchanged.
+- Failure messages list the candidate fields for diagnosis. Not built/tested here (no SDK).
+
+--- Round 4 (symptom: Ultron keeps going to Home and tapping around) ---
+Cause: when typing failed, create_folder returned an error that told the model it could continue with describe_screen/tap_element, and the global prompt says to loop until DONE -> model pressed Home / open_app / tapped randomly.
+- Folder/file failure messages now say STOP (no retry, no other screen tools); prompt line for create_folder says the same.
+- Name entry never taps/types unless a Files-like app is actually in front; candidate fields come only from Files-like packages (so launcher search bars are never touched).
+- New strategy 4: real tap for focus, then commit text via AccessibilityService IME connection (Android 13+). Needs flagInputMethodEditor in ultron_accessibility_config.xml -> after installing the new APK, turn Ultron's Accessibility service OFF and ON once.
+- Not built/tested here (no SDK).
+
+--- Round 5 (UI typing still unreliable; create_file has no "New file" button in most Files apps) ---
+- create_folder / create_file now create + verify DIRECTLY in internal storage (File.mkdirs / writeText, then isDirectory/isFile check) when "All files access" is granted. No dialog typing needed.
+- Added MANAGE_EXTERNAL_STORAGE to AndroidManifest.xml (+ xmlns:tools for tools:ignore). One-time grant: Settings > Apps > Ultron > All files access.
+- If not granted: old Files-UI path is tried first; if it fails Ultron opens the All-files-access settings page and reports a STOP-style error.
+- Location words (documents, downloads, dcim, pictures, music, movies, nested a/b) map to real folders; unknown location -> folder goes to Internal storage root (files refuse instead of guessing).
+- Not built/tested here (no SDK).

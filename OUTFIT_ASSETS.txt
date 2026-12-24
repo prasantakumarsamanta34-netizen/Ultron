@@ -1,0 +1,9 @@
+Per-theme outfit artwork (optional). Drop files here; no code change needed.
+  avatar_outfit_01 Neon Dark   02 Light Mode   03 Cyber Tech    04 Sunset Vibes
+  avatar_outfit_05 Midnight    06 Glassmorph.  07 Matrix Green  08 Purple Fantasy
+  avatar_outfit_09 Minimal     10 Dark Luxury  11 Anime/Gaming  12 Nature/Soft
+  avatar_outfit_13 Neon Future 14 Notebook     15 Aurora        16 Dark Minimal
+(put the images in app/src/main/res/drawable-nodpi/ ; .webp or .png, 810x768 RGBA, transparent background, same pose/head position as avatar_base.)
+Eyes, mouth, blink, lip-sync and head motion keep using avatar_eye_l/_r + avatar_mouth, so the
+face area must sit where it does in avatar_base. Missing files fall back to base + tinted overlay.
+Check with: python3 -I tools/check_outfits.py

@@ -1,0 +1,27 @@
+Ultron voice unlock routing fix
+
+Changes:
+1. UltronLiveClient detects a clear spoken unlock command in the live user transcript and directly executes unlock_phone instead of depending solely on Gemini to select the function call.
+2. Duplicate model tool calls for the same recognized turn are skipped once direct routing has started.
+3. A saved pattern is attempted on an explicit unlock command even if the optional automatic-attempt checkbox had been left OFF. Missing pattern/accessibility still returns a clear error.
+4. Pattern dispatch now waits for the AccessibilityService gesture completion callback instead of reporting success merely because dispatchGesture accepted the request.
+
+Limitations:
+- Android secure lock screens can reject accessibility gestures; a completed gesture does not prove the device accepted authentication.
+- This environment has no Android SDK / android.jar or Gradle wrapper, so Android build and real-device unlock cannot be certified here. Do not label this device-tested.
+
+--- Adaptive grid fix ---
+Root cause: dispatchConfiguredPattern() used fixed screen percentages (X/Y/size) and resources.displayMetrics (excludes system bars on some devices), never checking where the lock grid really is.
+Fix: UltronAccessibilityService.detectPatternGridBounds() searches accessible windows for the keyguard pattern view (LockPatternView / OEM variants) and uses its boundsInScreen; the 9 dot centres are the centres of the 3x3 equal cells. If the OEM lock screen doesn't expose it, the saved X/Y/size percentages are used against real screen bounds (fallback, reported in the result). One continuous stroke (>=200ms/segment), single-flight guard, completion/cancel callbacks. Saved pattern no longer shown in the settings dialog.
+Not verified: no Gradle/Android SDK/device here. Many OEMs (Vivo/OPPO/Xiaomi) may hide the pattern view -> fallback applies. Secure lock screens may reject injected gestures.
+
+--- Home-screen touch fix ---
+UltronOverlayService full-screen overlay now sets window alpha 0.79 on Android 12+ so the system's obscured-touch protection no longer drops touches on the launcher. Unverified on device (no build here).
+
+Correction: the edge-light overlay stays on over EVERY app while Ultron is ON (not only Home), so the obscured-touch block affected all apps. alpha=0.79 on Android 12+ applies to that same window. Qualified AccessibilityService.GestureResultCallback to avoid a Kotlin scope compile error.
+
+--- Licence key fix ---
+LicenseManager: (1) JSON reply now accepted even with BOM / host-injected junk before or after it (cleanJson).
+(2) "expires" / "server_time" accepted as seconds, milliseconds or "YYYY-MM-DD HH:MM:SS" (epochSec) - ms values made keys look expired at once.
+(3) bad far-future server_time no longer poisons the anti-rollback clock; lifetime also detected from plan="lifetime".
+Not built/tested here (no Android SDK, and ultron.page.gd is not reachable from this sandbox).

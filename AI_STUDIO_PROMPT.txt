@@ -1,0 +1,12 @@
+I have imported the source code of my Android app "Ultron" (Kotlin, package com.ultron.assistant). Treat this code as the source of truth.
+
+Goal: get THIS app building and running as a native Android app.
+Rules:
+1. First list the files you can actually see. If any part of the source is missing, stop and tell me. Do not invent replacements.
+2. Do not redesign or rewrite it in Jetpack Compose if you can build the existing Android Views code. If you cannot, tell me before changing anything.
+3. Keep the applicationId, manifest permissions, services (accessibility, notification listener, overlay, wake word), resources, themes and all features.
+4. Keep the dependencies: OkHttp 4.12.0, Okio 3.6.0, JNA 5.13.0 (aar), vosk-android 0.3.47. minSdk 26, targetSdk 35.
+5. Gemini: the user types their own free Google AI Studio key in the app's Settings. Never hardcode a key and do not move the calls to a server. Keep models gemini-3.8-live and gemini-3.8-flash unless one returns an error.
+6. No licence, subscription, ads or paid services.
+7. Fix only compile and crash errors, one at a time, and list every file you change and why.
+8. At the end, say honestly what you could not build or test. The emulator cannot prove microphone wake word, Accessibility automation or WhatsApp actions, so give me a checklist to test on my phone.

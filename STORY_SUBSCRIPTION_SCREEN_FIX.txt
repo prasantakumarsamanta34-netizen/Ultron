@@ -1,0 +1,11 @@
+Ultron story flow safety fix
+
+Changes in AutomationEngine.kt:
+- Removed blind bottom-right coordinate taps from the Instagram/Facebook story flow. Those taps could activate unrelated controls when the share/story UI changes.
+- Tightened partial story button matching; generic labels beginning with "share" are no longer accepted.
+- Added a stop condition for subscription/upgrade-like screens. Ultron reports that the story composer did not open instead of clicking controls on that screen.
+- The app's UI, voice, avatar, and unrelated automation flows were not intentionally changed.
+
+Verification:
+- Source/archive inspected and modified.
+- Android build and device testing were not run in this environment; the project has no Gradle wrapper and no Gradle executable was available.
